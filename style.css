@@ -1,0 +1,601 @@
+/* ══════════════════════════════════
+   ECHO ALARM — CSS
+   Dark × Violet luxury aesthetic
+══════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=Noto+Kufi+Arabic:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg:          #08080f;
+  --surface:     #0f0f1a;
+  --surface2:    #161625;
+  --border:      rgba(140,100,255,.12);
+  --accent:      #9b6cff;
+  --accent2:     #c4a7ff;
+  --accent-glow: rgba(155,108,255,.25);
+  --text:        #e8e4f8;
+  --text-muted:  rgba(232,228,248,.4);
+  --text-dim:    rgba(232,228,248,.65);
+  --dial-dot:    rgba(155,108,255,.22);
+  --dial-active: #9b6cff;
+  --pointer:     #9b6cff;
+  --danger:      #ff5f7e;
+  --radius-xl:   28px;
+  --radius-lg:   18px;
+  --radius-md:   12px;
+  --font-latin:  'DM Sans', sans-serif;
+  --font-arabic: 'Noto Kufi Arabic', sans-serif;
+  --ease-out:    cubic-bezier(.22,1,.36,1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%; width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-arabic);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+/* ── UTILITIES ── */
+.hidden { display: none !important; }
+.invisible { opacity: 0; pointer-events: none; }
+
+/* ══════════════ SPLASH ══════════════ */
+#splash {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: var(--bg);
+  z-index: 999;
+  animation: splashOut .5s var(--ease-out) 2.2s both;
+}
+
+@keyframes splashOut {
+  to { opacity: 0; transform: scale(1.04); pointer-events: none; }
+}
+
+.splash-ring {
+  position: absolute;
+  width: 180px; height: 180px;
+  border-radius: 50%;
+  border: 1px solid rgba(155,108,255,.15);
+  animation: ripple 2s ease-out infinite;
+}
+.splash-ring--2 {
+  width: 220px; height: 220px;
+  animation-delay: .5s;
+  opacity: .5;
+}
+@keyframes ripple {
+  0%  { transform: scale(.9); opacity: .6; }
+  100%{ transform: scale(1.15); opacity: 0; }
+}
+
+.splash-avatar-wrap {
+  width: 110px; height: 110px; border-radius: 50%;
+  overflow: hidden;
+  border: 2.5px solid var(--accent);
+  box-shadow: 0 0 40px var(--accent-glow);
+  animation: avatarIn .7s var(--ease-out) .2s both;
+}
+@keyframes avatarIn {
+  from { transform: scale(.7); opacity: 0; }
+  to   { transform: scale(1);  opacity: 1; }
+}
+.splash-avatar-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+.splash-name {
+  margin-top: 18px;
+  font-family: var(--font-latin);
+  font-size: 22px; font-weight: 300;
+  letter-spacing: 6px;
+  color: var(--accent2);
+  animation: fadeUp .6s var(--ease-out) .5s both;
+}
+@keyframes fadeUp {
+  from { transform: translateY(10px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+/* ══════════════ APP SHELL ══════════════ */
+#app {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  background: var(--bg);
+  animation: appIn .6s var(--ease-out) both;
+}
+@keyframes appIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ── Header ── */
+.app-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 58px 24px 16px;
+}
+.app-logo {
+  font-family: var(--font-latin);
+  font-size: 26px; font-weight: 300;
+  letter-spacing: 4px;
+  color: var(--accent2);
+}
+.btn-icon {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: color .2s, background .2s;
+}
+.btn-icon svg { width: 20px; height: 20px; }
+.btn-icon:hover { color: var(--danger); background: rgba(255,95,126,.08); }
+
+/* ── Alarm list ── */
+#alarm-list-section {
+  flex: 1; overflow-y: auto;
+  padding: 8px 24px 100px;
+  scrollbar-width: none;
+}
+#alarm-list-section::-webkit-scrollbar { display: none; }
+
+.empty-state {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 80px 0;
+  gap: 12px;
+}
+.empty-icon {
+  width: 56px; height: 56px;
+  color: var(--text-muted);
+}
+.empty-icon svg { width: 100%; height: 100%; }
+.empty-state p {
+  font-size: 14px; color: var(--text-muted); font-weight: 300;
+}
+
+#alarm-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+
+/* Alarm card */
+.alarm-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  animation: cardIn .4s var(--ease-out) both;
+  position: relative; overflow: hidden;
+}
+.alarm-card::before {
+  content: '';
+  position: absolute; left: 0; top: 15%; bottom: 15%;
+  width: 2px; border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+.alarm-card.disabled .alarm-main-time { opacity: .35; }
+.alarm-card.disabled::before { background: var(--surface2); box-shadow: none; }
+
+.alarm-main-time {
+  font-family: var(--font-latin);
+  font-size: 32px; font-weight: 300;
+  line-height: 1;
+  color: var(--text);
+  letter-spacing: -1px;
+}
+.alarm-card-sub {
+  font-size: 12px; color: var(--text-muted);
+  margin-top: 4px; font-weight: 300;
+}
+.alarm-card-actions { display: flex; gap: 8px; align-items: center; }
+
+/* Toggle switch */
+.toggle {
+  width: 44px; height: 26px;
+  border-radius: 13px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  position: relative; cursor: pointer;
+  transition: background .3s;
+}
+.toggle.on { background: var(--accent); border-color: var(--accent); }
+.toggle::after {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #fff;
+  top: 3px; left: 3px;
+  transition: transform .3s var(--ease-out), box-shadow .3s;
+}
+.toggle.on::after {
+  transform: translateX(18px);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+.btn-delete {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: transparent; border: none;
+  color: var(--text-muted); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: color .2s;
+}
+.btn-delete svg { width: 16px; height: 16px; }
+.btn-delete:hover { color: var(--danger); }
+
+/* ── FAB ── */
+.fab {
+  position: fixed;
+  bottom: 36px;
+  left: 50%; transform: translateX(-50%);
+  width: 58px; height: 58px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: none; cursor: pointer;
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 32px var(--accent-glow), 0 0 0 0 var(--accent-glow);
+  transition: transform .2s var(--ease-out), box-shadow .2s;
+}
+.fab svg { width: 24px; height: 24px; }
+.fab:active { transform: translateX(-50%) scale(.93); }
+
+/* ══════════════ SHEETS (step1, step2) ══════════════ */
+.sheet {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 0 0 40px;
+  animation: sheetIn .45s var(--ease-out) both;
+  z-index: 100;
+}
+.sheet::-webkit-scrollbar { display: none; }
+@keyframes sheetIn {
+  from { transform: translateY(100%); }
+  to   { transform: none; }
+}
+
+.sheet-handle {
+  width: 38px; height: 4px;
+  background: rgba(255,255,255,.08);
+  border-radius: 2px;
+  margin: 14px auto 0;
+  flex-shrink: 0;
+}
+
+.back-btn {
+  position: absolute; top: 50px; right: 24px;
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text-dim); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.back-btn svg { width: 18px; height: 18px; }
+
+.sheet-title {
+  font-size: 22px; font-weight: 500;
+  margin-top: 36px;
+  color: var(--text);
+}
+.sheet-sub {
+  font-size: 13px; color: var(--text-muted);
+  margin-top: 6px; font-weight: 300;
+}
+
+/* ══════════════ DUAL DIAL ══════════════ */
+.dual-dial-wrap {
+  display: flex; align-items: center; justify-content: center;
+  gap: 0;
+  margin-top: 36px;
+  width: 100%; max-width: 360px;
+}
+
+.dial-container {
+  display: flex; flex-direction: column; align-items: center;
+  flex: 1;
+  gap: 10px;
+}
+.dial-label {
+  font-size: 11px; font-weight: 400;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.dial-track-wrap {
+  position: relative;
+  width: 140px; height: 140px;
+}
+
+/* Circular track */
+.dial-track {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: grab;
+  touch-action: none;
+}
+.dial-track:active { cursor: grabbing; }
+
+/* Dots on the ring */
+.dial-dot {
+  position: absolute;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--dial-dot);
+  border: 1px solid transparent;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 400;
+  color: var(--text-muted);
+  font-family: var(--font-latin);
+  transform: translate(-50%, -50%);
+  transition: background .2s, color .2s, border-color .2s, transform .15s;
+}
+.dial-dot.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent2);
+  transform: translate(-50%, -50%) scale(1.18);
+  box-shadow: 0 0 16px var(--accent-glow);
+  font-weight: 500;
+}
+
+/* Pointer line */
+.dial-pointer {
+  position: absolute;
+  top: 50%; width: 50%; height: 2px;
+  background: linear-gradient(to right, transparent, var(--pointer));
+  transform-origin: left center;
+  pointer-events: none;
+}
+.dial-pointer--right {
+  right: 0; left: auto;
+  background: linear-gradient(to left, transparent, var(--pointer));
+  transform-origin: right center;
+}
+.dial-pointer--left {
+  left: 0;
+  transform-origin: left center;
+}
+.dial-pointer::after {
+  content: '';
+  position: absolute;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--pointer);
+  box-shadow: 0 0 8px var(--accent-glow);
+  top: 50%; transform: translateY(-50%);
+}
+.dial-pointer--right::after { right: 0; left: auto; }
+.dial-pointer--left::after  { left: 0; right: auto; }
+
+.dial-value {
+  font-family: var(--font-latin);
+  font-size: 36px; font-weight: 300;
+  color: var(--accent2);
+  letter-spacing: -1px;
+  min-width: 60px; text-align: center;
+}
+
+/* AM/PM toggle */
+.ampm-toggle {
+  display: flex; gap: 6px;
+}
+.ampm-btn {
+  padding: 5px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-arabic);
+  font-size: 13px; cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.ampm-btn.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+/* Divider */
+.dial-divider {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 6px;
+  padding: 0 10px;
+  margin-top: 30px;
+}
+.divider-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--accent);
+  opacity: .5;
+}
+
+/* Selected time display */
+.selected-time-display {
+  font-family: var(--font-latin);
+  font-size: 48px; font-weight: 300;
+  color: var(--text);
+  letter-spacing: -2px;
+  margin-top: 28px;
+}
+
+/* ── Summary line ── */
+.summary-line {
+  margin-top: 24px;
+  padding: 14px 22px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 13px; color: var(--text-dim);
+  text-align: center;
+  line-height: 1.8;
+  max-width: 340px; width: 90%;
+}
+.summary-line span { color: var(--accent2); font-weight: 500; }
+
+/* ── Tone selector ── */
+.tone-row {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 12px;
+  margin-top: 22px; width: 90%; max-width: 340px;
+}
+.tone-label {
+  font-size: 12px; color: var(--text-muted);
+  letter-spacing: 1px; text-transform: uppercase;
+}
+.tone-chips {
+  display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+}
+.tone-chip {
+  padding: 8px 18px; border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: var(--font-arabic); font-size: 13px;
+  cursor: pointer; transition: all .2s;
+}
+.tone-chip.active {
+  background: rgba(155,108,255,.15);
+  border-color: var(--accent);
+  color: var(--accent2);
+}
+
+/* ── Primary button ── */
+.btn-primary {
+  margin-top: 32px;
+  width: 90%; max-width: 340px;
+  height: 56px; border-radius: var(--radius-lg);
+  background: var(--accent);
+  border: none; cursor: pointer;
+  font-family: var(--font-arabic);
+  font-size: 17px; font-weight: 500;
+  color: #fff;
+  letter-spacing: 1px;
+  box-shadow: 0 8px 32px var(--accent-glow);
+  transition: transform .15s, box-shadow .15s;
+}
+.btn-primary:active { transform: scale(.97); box-shadow: none; }
+
+/* ══════════════ RINGING OVERLAY ══════════════ */
+#ringing-overlay {
+  position: fixed; inset: 0;
+  z-index: 500;
+  display: flex; align-items: center; justify-content: center;
+}
+#ringing-overlay.hidden { display: none !important; }
+
+.ring-bg {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, rgba(155,108,255,.18) 0%, var(--bg) 70%);
+  animation: ringBgPulse 2s ease-in-out infinite;
+}
+@keyframes ringBgPulse {
+  0%,100% { opacity: .8; }
+  50%      { opacity: 1; }
+}
+
+.ring-content {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 20px;
+}
+
+.ring-avatar-wrap {
+  position: relative;
+  width: 120px; height: 120px;
+}
+.ring-avatar-wrap img {
+  width: 100%; height: 100%; object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid var(--accent);
+  box-shadow: 0 0 40px var(--accent-glow);
+}
+.ring-pulse {
+  position: absolute; inset: -12px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  animation: ringPulse 1.4s ease-out infinite;
+  opacity: 0;
+}
+.ring-pulse--2 { inset: -24px; animation-delay: .5s; }
+@keyframes ringPulse {
+  0%  { transform: scale(.9); opacity: .7; }
+  100%{ transform: scale(1.2); opacity: 0; }
+}
+
+.ring-time {
+  font-family: var(--font-latin);
+  font-size: 62px; font-weight: 300;
+  letter-spacing: -3px; color: var(--text);
+  line-height: 1;
+}
+.ring-label {
+  font-size: 14px; color: var(--text-muted); font-weight: 300;
+}
+
+.ring-progress-wrap {
+  width: 200px; height: 2px;
+  background: var(--surface2); border-radius: 2px;
+}
+.ring-progress {
+  height: 100%; width: 100%;
+  border-radius: 2px;
+  background: linear-gradient(to left, var(--accent), var(--accent2));
+  transform-origin: right;
+  animation: progressDrain 120s linear both;
+}
+@keyframes progressDrain {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
+
+.btn-dismiss {
+  width: 200px; height: 52px;
+  border-radius: var(--radius-lg);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text); font-family: var(--font-arabic);
+  font-size: 16px; cursor: pointer;
+  transition: background .2s;
+}
+.btn-dismiss:active { background: var(--surface); }
+
+/* ══════════════ TOAST ══════════════ */
+.toast {
+  position: fixed; bottom: 120px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 20px;
+  font-size: 13px; color: var(--text-dim);
+  opacity: 0; transition: opacity .3s, transform .3s;
+  z-index: 600; white-space: nowrap;
+}
+.toast.show {
+  opacity: 1; transform: translateX(-50%) translateY(0);
+}
+
+/* ══════════════ BACKGROUND NOISE TEXTURE ══════════════ */
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  opacity: .4;
+}
+
+/* subtle top gradient glow */
+body::before {
+  content: '';
+  position: fixed; top: 0; left: 10%; right: 10%; height: 1px;
+  background: linear-gradient(to right, transparent, var(--accent), transparent);
+  opacity: .3; z-index: 200;
+}
